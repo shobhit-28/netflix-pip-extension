@@ -27,6 +27,10 @@
     DEFAULT_SETTINGS: Object.freeze({
       autoPip: true, // enter PiP when Netflix loses focus while playing
       exitPipOnReturn: true, // leave PiP when Netflix regains focus
+      // 'document': custom Document PiP window (room for subtitles/controls).
+      // 'native': Chrome's built-in video PiP. Document falls back to native
+      // if it is unavailable or fails.
+      pipMode: 'document',
       pipSubtitles: true, // render subtitles inside the PiP window
       keepNetflixSubtitles: true, // leave Netflix's own subtitle setting untouched
       skipIntro: true,
@@ -37,6 +41,17 @@
     // Focus events often arrive in bursts (e.g. on macOS switching windows
     // fires WINDOW_ID_NONE then the new window). Wait this long to settle.
     FOCUS_DEBOUNCE_MS: 150,
+
+    // Netflix's DOM changes constantly (subtitles, controls). Re-check for the
+    // video at most this often after a burst of mutations.
+    VIDEO_CHECK_DELAY_MS: 250,
+
+    // Initial width of the Document PiP window; height follows the video's
+    // aspect ratio.
+    PIP_WINDOW_WIDTH: 480,
+
+    // How far the PiP back/forward buttons and arrow keys jump.
+    SEEK_STEP_SECONDS: 10,
 
     LOG_PREFIX: '[Netflix PiP]',
   });

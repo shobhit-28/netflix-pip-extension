@@ -1,11 +1,10 @@
 // Content-script entry point. Loaded last (see manifest), after every module
 // has attached itself to globalThis.NPIP.
 //
-// For now it:
+// It:
+//   - sets up NPIP.bus and NPIP.state, then starts the feature modules
 //   - registers this tab with the service worker and gets the initial focus state
-//   - passes focus changes and settings changes to other modules via NPIP.bus
-//
-// Feature modules (video detection, PiP, skipping) will subscribe to NPIP.bus.
+//   - passes focus changes and settings changes to the modules via NPIP.bus
 (() => {
   const NPIP = globalThis.NPIP;
   const { MSG, LOG_PREFIX } = NPIP.constants;
@@ -16,7 +15,8 @@
   NPIP.started = true;
 
   // --- Tiny event bus --------------------------------------------------------
-  // Events: 'focus' ({ focused, reason? }), 'settings' (settings, changedKeys)
+  // Events: 'focus' ({ focused, reason? }), 'settings' (settings, changedKeys),
+  // 'video' / 'playback' (video-detector.js), 'pip' (pip-manager.js)
   const listeners = new Map();
   NPIP.bus = {
     on(event, fn) {
@@ -46,7 +46,7 @@
     const prev = NPIP.state.focus;
     NPIP.state.focus = focusState;
     if (prev.focused !== focusState.focused || prev.reason !== focusState.reason) {
-      console.debug(LOG_PREFIX, 'focus', focusState);
+      console.info(LOG_PREFIX, 'focus', focusState);
       NPIP.bus.emit('focus', focusState);
     }
   }
@@ -67,6 +67,11 @@
   async function init() {
     NPIP.state.settings = await NPIP.storage.getSettings();
     NPIP.bus.emit('settings', NPIP.state.settings, Object.keys(NPIP.state.settings));
+
+    // Feature modules (order matters: PiP and focus logic use the detector).
+    NPIP.video.init();
+    NPIP.pip.init();
+    NPIP.focusManager.init();
 
     applyFocus(await sendToBackground(MSG.CONTENT_READY));
 

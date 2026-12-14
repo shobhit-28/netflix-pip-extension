@@ -4,17 +4,31 @@
   "version": "0.1.0",
   "description": "Auto Picture-in-Picture with subtitles, plus smart intro, recap and credits skipping for Netflix.",
   "minimum_chrome_version": "116",
-
-  "permissions": ["storage"],
-  "host_permissions": ["https://www.netflix.com/*"],
-
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.netflix.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
-
   "content_scripts": [
     {
-      "matches": ["https://www.netflix.com/*"],
+      "matches": [
+        "https://www.netflix.com/*"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false,
+      "world": "MAIN",
+      "js": [
+        "content/netflix/netflix-page-bridge.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.netflix.com/*"
+      ],
       "run_at": "document_idle",
       "all_frames": false,
       "js": [
@@ -26,6 +40,7 @@
         "content/video-detector.js",
         "content/focus-manager.js",
         "content/pip/subtitle-renderer.js",
+        "content/pip/pip-controls.js",
         "content/pip/pip-manager.js",
         "content/skip/intro-detector.js",
         "content/skip/recap-detector.js",
