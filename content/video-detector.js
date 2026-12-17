@@ -14,6 +14,8 @@
   const MEDIA_EVENTS = ['play', 'playing', 'pause', 'ended', 'emptied', 'loadstart'];
 
   let current = null;
+  // Old elements that must not be picked up again (see retire()).
+  const retired = new WeakSet();
   let lastPlaying = false;
   let checkTimer = null;
 
@@ -36,7 +38,7 @@
 
   function check() {
     checkTimer = null;
-    let video = NPIP.netflix.findVideo();
+    let video = NPIP.netflix.findVideo(retired);
     // While shown in a Document PiP window, the video is still connected but
     // lives in the PiP document, so the page itself has no video. Keep it.
     if (!video && current?.isConnected && current.ownerDocument !== document) {
@@ -65,5 +67,7 @@
       return current;
     },
     isPlaying: () => NPIP.netflix.isPlaying(current),
+    // Ignore this element from now on (an old video handed back to the page).
+    retire: (video) => retired.add(video),
   };
 })();

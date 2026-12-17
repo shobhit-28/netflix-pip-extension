@@ -16,7 +16,9 @@
 
   // --- Tiny event bus --------------------------------------------------------
   // Events: 'focus' ({ focused, reason? }), 'settings' (settings, changedKeys),
-  // 'video' / 'playback' (video-detector.js), 'pip' (pip-manager.js)
+  // 'show-rules' (per-show settings changed),
+  // 'video' / 'playback' (video-detector.js), 'pip' (pip-manager.js),
+  // 'title-info' (Netflix's episode list arrived; netflix-player.js)
   const listeners = new Map();
   NPIP.bus = {
     on(event, fn) {
@@ -39,6 +41,7 @@
   NPIP.state = {
     focus: { focused: !document.hidden }, // best guess until background replies
     settings: { ...NPIP.constants.DEFAULT_SETTINGS },
+    showRules: {}, // { [showId]: { title, skipIntro?, ... } } (see storage.js)
   };
 
   function applyFocus(focusState) {
@@ -57,21 +60,34 @@
       applyFocus(payload);
       return true;
     },
+    // For the popup's "this show" settings. null off watch pages.
+    [MSG.GET_NOW_PLAYING]: () => {
+      if (!NPIP.netflix.isWatchPage()) return null;
+      const info = NPIP.netflix.getTitleInfo();
+      return info?.id ? { id: info.id, type: info.type, title: info.title } : null;
+    },
   });
 
   NPIP.storage.onSettingsChanged((settings, changedKeys) => {
     NPIP.state.settings = settings;
     NPIP.bus.emit('settings', settings, changedKeys);
   });
+  NPIP.storage.onShowRulesChanged((rules) => {
+    NPIP.state.showRules = rules;
+    NPIP.bus.emit('show-rules', rules);
+  });
 
   async function init() {
     NPIP.state.settings = await NPIP.storage.getSettings();
+    NPIP.state.showRules = await NPIP.storage.getAllShowRules();
     NPIP.bus.emit('settings', NPIP.state.settings, Object.keys(NPIP.state.settings));
 
     // Feature modules (order matters: PiP and focus logic use the detector).
     NPIP.video.init();
     NPIP.pip.init();
+    NPIP.subtitles.init();
     NPIP.focusManager.init();
+    NPIP.skip.init();
 
     applyFocus(await sendToBackground(MSG.CONTENT_READY));
 

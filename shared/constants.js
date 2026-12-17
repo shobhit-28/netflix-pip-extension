@@ -15,6 +15,8 @@
       GET_FOCUS_STATE: 'npip:get-focus-state',
       // background -> content: the tab gained or lost focus.
       FOCUS_CHANGED: 'npip:focus-changed',
+      // popup -> content: what's playing in this tab, for per-show settings.
+      GET_NOW_PLAYING: 'npip:get-now-playing',
     }),
 
     // Why a Netflix tab lost focus.
@@ -31,12 +33,28 @@
       // 'native': Chrome's built-in video PiP. Document falls back to native
       // if it is unavailable or fails.
       pipMode: 'document',
-      pipSubtitles: true, // render subtitles inside the PiP window
-      keepNetflixSubtitles: true, // leave Netflix's own subtitle setting untouched
+      // Show subtitles inside the PiP window. If Netflix's subtitles are off,
+      // they are switched on for as long as PiP is open.
+      pipSubtitles: true,
+      // After PiP closes, keep Netflix subtitles that were switched on for
+      // PiP. Off: switch Netflix back to how it was. Netflix subtitles you
+      // turned on yourself are never touched either way.
+      keepSubtitlesAfterPip: false,
       skipIntro: true,
       skipRecap: true,
       skipCredits: true, // only when a next episode exists; never movies/finales
+      // Seconds to let the credits run before skipping them ('0' = right away).
+      creditsSkipDelay: '0',
     }),
+
+    // Per-show settings live in chrome.storage.sync under SHOW_KEY_PREFIX +
+    // Netflix's show (or movie) id, as { title, skipIntro?, skipRecap?,
+    // skipCredits? }. A value present there wins over the general setting.
+    SHOW_KEY_PREFIX: 'show:',
+    SHOW_SETTING_KEYS: Object.freeze(['skipIntro', 'skipRecap', 'skipCredits']),
+
+    // Playback speeds the PiP speed button cycles through.
+    PLAYBACK_RATES: Object.freeze([1, 1.25, 1.5, 1.75, 2, 0.75]),
 
     // Focus events often arrive in bursts (e.g. on macOS switching windows
     // fires WINDOW_ID_NONE then the new window). Wait this long to settle.
@@ -52,6 +70,17 @@
 
     // How far the PiP back/forward buttons and arrow keys jump.
     SEEK_STEP_SECONDS: 10,
+
+    // Skip buttons: how soon to react after the DOM changes, how long to wait
+    // before clicking again if a button is still there, and how many tries.
+    SKIP_CHECK_DELAY_MS: 200,
+    SKIP_RETRY_MS: 1500,
+    SKIP_MAX_ATTEMPTS: 3,
+
+    // Credits are only skipped near the end of an episode: within this many
+    // seconds, or this fraction of the runtime, whichever is larger.
+    CREDITS_MAX_REMAINING_SECONDS: 300,
+    CREDITS_MAX_REMAINING_FRACTION: 0.15,
 
     LOG_PREFIX: '[Netflix PiP]',
   });

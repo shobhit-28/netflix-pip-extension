@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Netflix PiP settings</title>
+  <link rel="stylesheet" href="../shared/settings.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="title">
+      <img src="../assets/icons/icon128.png" alt="" width="48" height="48">
+      <h1>Netflix PiP</h1>
+    </header>
+    <p class="intro">Changes are saved right away and apply to open Netflix tabs.</p>
+
+    <div id="settings"></div>
+
+    <section class="section">
+      <h2>Shows with their own skip settings</h2>
+      <div class="section-items" id="show-rules"></div>
+    </section>
+
+    <section class="section help">
+      <h2>Setup: automatic PiP</h2>
+      <div class="section-items">
+        <p>
+          Chrome only lets a page open PiP on its own when you switch tabs, and only
+          if automatic picture-in-picture is allowed for Netflix:
+        </p>
+        <ol>
+          <li>On netflix.com, click the site controls icon to the left of the address.</li>
+          <li>Open <strong>Site settings</strong>.</li>
+          <li>Set <strong>Automatic picture-in-picture</strong> to <strong>Allow</strong>.</li>
+        </ol>
+        <p>Chrome may instead ask in the PiP window the first time; choose to allow it.</p>
+      </div>
+    </section>
+
+    <section class="section help">
+      <h2>Keys in the PiP window</h2>
+      <div class="section-items">
+        <dl class="keys">
+          <dt><kbd>Space</kbd></dt><dd>Play / pause</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Back / forward 10 seconds</dd>
+          <dt><kbd>C</kbd></dt><dd>Subtitles on / off</dd>
+          <dt><kbd>N</kbd></dt><dd>Next episode</dd>
+          <dt><kbd>&lt;</kbd> <kbd>&gt;</kbd></dt><dd>Slower / faster</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section help">
+      <h2>Good to know</h2>
+      <div class="section-items">
+        <ul>
+          <li>Switching to another window or app can’t open PiP: Chrome requires a tab switch.</li>
+          <li>Click the total time in PiP to switch to the time left.</li>
+          <li>After reloading or updating the extension, refresh open Netflix tabs.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="../shared/settings-form.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
