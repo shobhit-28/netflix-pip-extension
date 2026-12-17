@@ -34,18 +34,18 @@
 
 ## Install
 
-The extension isn't on the Chrome Web Store, so you load it from source.
+The extension isn't on the Chrome Web Store yet. Installing it takes about a minute:
 
-1. Clone or download this repository.
-   ```sh
-   git clone https://github.com/shobhit-28/netflix-pip-extension.git
-   ```
-2. Open `chrome://extensions` in Chrome (116 or later).
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and choose the `netflix-pip-extension` folder.
-5. Refresh any Netflix tabs that are already open.
+1. Download `netflix-pip-<version>.zip` from the [latest release](https://github.com/shobhit-28/netflix-pip-extension/releases/latest).
+2. Unzip it somewhere it can stay, for example `Documents/netflix-pip`. Chrome loads the extension from that folder, so don't delete it.
+3. Open `chrome://extensions` in Chrome (116 or later).
+4. Turn on **Developer mode** (top right).
+5. Click **Load unpacked** and choose the unzipped folder, the one that contains `manifest.json`.
+6. Refresh any Netflix tabs that are already open.
 
-To update, pull the latest code, click the reload button on the extension's card in `chrome://extensions`, and refresh Netflix.
+**Updating:** download the new zip and unzip it over the old folder. Then click the reload button on the extension's card in `chrome://extensions`, and refresh Netflix. Your settings are kept.
+
+**From source:** clone the repository and choose its folder in step 5.
 
 ## Setup: allow automatic PiP
 
@@ -128,6 +128,7 @@ content/
 popup/                        Toolbar popup
 options/                      Settings and help page
 assets/                       Logo and icons
+scripts/package.sh            Builds the release zip
 ```
 
 A few details:
@@ -135,6 +136,14 @@ A few details:
 - **PiP** uses Chrome's [Document Picture-in-Picture API](https://developer.chrome.com/docs/web-platform/document-picture-in-picture). Netflix's own `<video>` element is moved into the PiP window and put back when it closes. The window opens automatically through Chrome's `enterpictureinpicture` media session action, which Chrome triggers on a tab switch.
 - **Seeking and subtitles** go through Netflix's player API in the page's own JavaScript context. Setting `video.currentTime` directly makes Netflix stop with an error.
 - **Next episode.** When Netflix loads the next episode's video, the extension moves the new video into the open PiP window instead of closing it.
+
+### Building a release
+
+```sh
+./scripts/package.sh
+```
+
+This writes `dist/netflix-pip-<version>.zip` with only the files Chrome needs. The version comes from `manifest.json`, so bump it there before each release. Then attach the zip to a new GitHub release.
 
 ### Debugging
 
